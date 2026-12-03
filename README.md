@@ -1,133 +1,75 @@
-# 🧹 Desktop Cleanup
+# Desktop Cleanup
 
-> **A careful, cross-platform desktop maintenance assistant—built to help you understand what is taking up space and make safer cleanup choices.**
+A small, local-first desktop maintenance app for Windows and macOS. It is designed around a conservative rule: **scan first, show the findings, and ask before deleting anything.**
 
-Desktop Cleanup is an in-progress project for maintaining Windows PCs and Intel-based Macs. The goal is to make routine cleanup approachable: scan first, explain findings clearly, and let you decide what happens next.
+> **Status:** Initial source-code prototype. It is not antivirus software, and it has not yet been packaged, signed, notarized, or tested across the full range of old iMac and Windows hardware/OS versions. Use the source only if you understand the limitations below.
 
-> [!IMPORTANT]
-> **Project status: early-stage / planning.** This repository currently contains the project README only. The application, installers, automatic cleanup, antivirus integrations, and compatibility across the listed operating systems have **not** been implemented or verified yet. Do not treat this project as an available cleaner or security product until working releases and documentation are published here.
+## Features in this prototype
 
-## ✨ The idea
+- **Cleanup scan:** lists regular files in a narrow set of known temporary-file and browser-cache locations for the current OS.
+- **Review-before-delete:** you choose the exact rows; the app asks for confirmation, then rechecks the file and its location. Symlinks, changed files, inaccessible files, and files outside the scanned root are skipped.
+- **Exact duplicate finder:** scan a folder you choose; file sizes and SHA-256 hashes are compared locally. It only reports duplicate candidates; it never deletes or moves them.
+- **System overview:** displays OS, architecture, Python version, and available disk space.
+- **Security handoff:** opens the Windows Security interface or macOS security settings when possible. It does not scan for viruses or replace security software.
+- **No telemetry or network requests** are implemented. Scanning is performed on the device.
 
-A small, understandable desktop utility that can help with everyday housekeeping without silently removing personal files or pretending to replace dedicated security software. The intended experience is simple:
+This prototype does **not** empty Trash/Recycle Bin, change startup programs, move/organize files, repair disks, or run automatic/scheduled cleanup. It does not claim to improve performance or detect malware.
 
-1. **Scan** for selected cleanup and maintenance opportunities.
-2. **Review** an explanation of each finding and its potential effect.
-3. **Choose** what to clean, skip, or investigate further.
-4. **Apply** only the actions you approved, with clear progress and results.
+## Run from source
 
-Automation should be optional and bounded by settings you can inspect and change.
+Python 3 and Tkinter are required. No third-party Python packages are used.
 
-## 🎯 Intended platforms
+### Windows 10/11 (64-bit)
 
-The project is intended to explore support for:
+1. Install Python 3 from [python.org](https://www.python.org/downloads/windows/) and ensure the Tcl/Tk option is included.
+2. Download or clone this repository.
+3. Open Command Prompt or PowerShell in the project folder and run:
 
-- **Windows 10 and Windows 11 on 64-bit PCs**
-- **Intel iMacs from 2013 through 2019**, subject to their installed macOS version and exact model
+   ```powershell
+   py app.py
+   ```
 
-Compatibility is a development goal, **not a promise of current support**. Mac model years and macOS versions do not map one-to-one, and Apple’s supported OS range varies by model. Older operating systems can also lack security updates or modern development dependencies. The project will need to establish and test minimum versions before publishing compatible builds.
+### macOS
 
-The app should detect the current operating system and show a useful compatibility warning if a device is outside its tested range. A device that cannot safely support the app should not be encouraged to install it.
+1. Use a Python 3 installation that includes Tkinter. Check with `python3 -m tkinter` (a small test window should appear).
+2. Download or clone this repository.
+3. In Terminal, run:
 
-## 🧰 Planned feature set
+   ```sh
+   python3 app.py
+   ```
 
-These are proposed features, not features available in a released build.
+If `tkinter` is unavailable, install a Python distribution that includes it. Do not run the app with administrator/root privileges for routine scans.
 
-### Cleanup and storage
+## Compatibility notes
 
-- Find common temporary files and application caches where cleanup is safe and supported.
-- Inspect the system trash or Recycle Bin and let you review it before emptying.
-- Estimate how much space selected cleanup actions may recover.
-- Exclude selected folders and preserve personal files by default.
-- Explain what a category contains and what removing it may affect.
+The source uses Python 3 and Tkinter and has no external runtime dependencies, but that does **not** guarantee it works on every system. macOS and Python support vary by iMac model and OS release; recent Python releases may not install on older macOS versions. The app has not yet been tested on every 2013–2019 iMac, macOS release, Windows 10 PC, or Windows 11 PC. No installer is published yet. Do not infer a supported minimum OS from this prototype.
 
-### File organization
+## Safe use
 
-- Identify possible duplicate files for review; do not remove duplicates automatically.
-- Offer organization suggestions without moving or renaming files until you approve them.
-- Make it easy to exclude folders, file types, and locations from scans.
+- Review every result and delete only files you recognize as safe to remove.
+- Temporary and browser-cache files may be in use; close relevant apps first. Some applications may need to rebuild caches after cleanup.
+- Never use broad cleanup tools on Documents, Desktop, Downloads, Photos, application-support folders, or system folders.
+- Duplicate results identify byte-for-byte matches, not which copy you should keep. Back up important files and verify them yourself.
+- Keep backups and use your operating system’s security tools and updates. The app is not a virus scanner.
 
-### Startup and maintenance
+## Repository contents
 
-- Show startup items using the operating system’s supported mechanisms, where available.
-- Explain the impact of disabling an item and provide a way to restore changes when feasible.
-- Present basic disk-space and system information.
-- Offer maintenance guidance appropriate to the operating system rather than running opaque “one-click optimizations.”
+- `app.py` — cross-platform Tkinter application source.
+- `tests/test_app.py` — lightweight tests for safety-related helper functions.
 
-### Security handoff
+## Tests
 
-- Provide links or instructions to the security tools already available on the device, such as Microsoft Defender on Windows.
-- Explain that macOS includes built-in security technologies, but this app is not an antivirus engine.
-- Never claim that a cleanup scan detects or removes all viruses. A real malware scan would require a separately designed, trusted security integration.
+Run the standard-library tests with:
 
-## 🛡️ Safety principles
+```sh
+python3 -m unittest discover -s tests -v
+```
 
-Safety is a core product requirement, not an optional setting.
+## Building installers
 
-- **Preview before destructive actions.** No silent deletion of user files.
-- **No broad automatic deletion.** Cleanup targets must be narrowly defined and appropriate for the detected OS.
-- **Protect personal data.** Downloads, documents, photos, and other personal folders are not cleanup targets by default.
-- **Use least privilege.** Do not request administrator access unless a clearly explained feature genuinely requires it.
-- **Make changes explainable.** Show what will change, why, and the expected result before applying it.
-- **Handle errors safely.** If a scan or action fails, report it and avoid guessing or continuing with unsafe assumptions.
-- **No scare tactics.** Do not invent threats, exaggerated performance claims, or misleading “health scores.”
-- **No security promises.** This project is not a substitute for OS updates, backups, or reputable endpoint protection.
+Installers are not included yet. A packaged release should be built and tested separately on each target OS, with appropriate signing/notarization and compatibility testing. See the compatibility notes before attempting to distribute builds.
 
-## 🔐 Privacy goals
+## License
 
-The intended design is local-first: file scans and cleanup decisions should happen on the device. The project should not upload file names, file contents, or scan results by default. If any future feature needs network access or telemetry, it must be disclosed, minimized, and documented before use. Users should be able to understand and control what information leaves their computer.
-
-These are goals for future implementation; they are not a claim about a currently released application.
-
-## 📦 Downloads
-
-There are **no official installers or application downloads yet**. When builds are available, this section should link to releases published in this repository and identify:
-
-- Supported Windows and macOS versions and hardware
-- Installer type and architecture
-- Version number and release notes
-- Checksums and signing/notarization information, where available
-- Known limitations and safe uninstall instructions
-
-Avoid downloading purported builds from unrelated websites. Until an official release is published here, there is nothing to install from this project.
-
-## 🧑‍💻 Development status
-
-This repository is at the documentation/planning stage. No programming language, UI framework, packaging system, or build instructions have been selected yet. Consequently, there are currently no source-code setup steps, tests, or working installers to provide.
-
-A sensible development sequence would be:
-
-1. Choose a maintainable cross-platform technology and define minimum supported OS versions.
-2. Build a read-only system and cleanup scan with clear, testable target rules.
-3. Add a review screen and explicit confirmation for every action that can remove or change data.
-4. Add exclusions, error handling, and safe restoration where possible.
-5. Test on representative Windows and Mac hardware/OS versions, including low-resource machines.
-6. Package, sign, document, and publish platform-specific releases only after testing.
-
-## 🗺️ Roadmap
-
-- [ ] Define project scope and user-safety requirements
-- [ ] Select the implementation language and cross-platform UI approach
-- [ ] Confirm minimum supported macOS versions and exact iMac model coverage
-- [ ] Create a read-only system information and cleanup scan
-- [ ] Implement a review-before-action workflow
-- [ ] Add cleanup categories with OS-specific safeguards
-- [ ] Add duplicate-file review and organization suggestions
-- [ ] Add startup-item inspection and reversible controls where supported
-- [ ] Add security-tool handoff and accurate security guidance
-- [ ] Add automated tests and compatibility testing
-- [ ] Publish signed/notarized or otherwise verifiable installers and release notes
-
-## 🤝 Contributing
-
-Contributions and feedback are welcome. Before proposing cleanup behavior, please consider whether it could remove user data, break an application, require elevated privileges, or behave differently across OS versions. Any feature that changes or deletes files should include clear explanations, conservative defaults, and tests for the conditions in which it must do nothing.
-
-For bug reports or feature ideas, open an issue in this repository and include the operating system version, device model where relevant, steps to reproduce, and expected behavior. **Do not attach private files, sensitive paths, or personal data.**
-
-## ⚠️ Disclaimer
-
-Desktop Cleanup is an early-stage software project and is not currently a released product. Nothing in this repository should be relied on to clean, repair, optimize, or secure a computer. Keep backups, install operating-system security updates where available, and use trusted security software. Any future release should be evaluated on a non-critical or backed-up system before use.
-
----
-
-<p align="center"><strong>Clean thoughtfully. Review first. Stay in control. 🧹</strong></p>
+No license has been selected yet. Until one is added, all rights are reserved by default; ask the repository owner before redistributing this project.
