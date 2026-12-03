@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a2d">
+  <meta name="description" content="A local-first browser prototype for reviewing temporary files and duplicate files before taking action.">
+  <title>Desktop Cleanup — Browser Prototype</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#top" aria-label="Desktop Cleanup home"><span class="brand-icon">✳</span><span>Desktop<span class="brand-light">Cleanup</span></span></a>
+      <p class="side-label">WORKSPACE</p>
+      <nav aria-label="Main navigation">
+        <a class="nav-link active" href="#overview"><span>▦</span> Overview</a>
+        <a class="nav-link" href="#cleanup"><span>⌕</span> File review</a>
+        <a class="nav-link" href="#duplicates"><span>⧉</span> Duplicates</a>
+        <a class="nav-link" href="#maintenance"><span>♡</span> Maintenance</a>
+      </nav>
+      <div class="side-spacer"></div>
+      <div class="privacy-card"><span class="privacy-lock">▣</span><strong>Private by design</strong><p>Selected files are inspected in this browser. Nothing is uploaded.</p></div>
+      <div class="sidebar-foot">BROWSER PROTOTYPE <span>v0.2</span></div>
+    </aside>
+
+    <main id="top" class="main-content">
+      <header class="topbar"><div class="breadcrumb">Workspace <span>/</span> <strong>Overview</strong></div><div class="top-actions"><span class="local-badge"><i></i> Local session</span><button class="avatar" aria-label="Profile">Y</button></div></header>
+      <section id="overview" class="welcome-row">
+        <div><p class="eyebrow">YOUR DESKTOP, IN BETTER SHAPE</p><h1>A little less clutter.<br><span>A lot more clarity.</span></h1><p class="welcome-copy">Review selected files, spot exact duplicates, and keep maintenance in your hands.</p></div>
+        <div class="hero-art" aria-hidden="true"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="sparkle">✦</div><div class="hero-check">✓</div></div>
+      </section>
+
+      <section class="notice" role="note"><span class="notice-icon">i</span><p><strong>Browser prototype:</strong> browsers cannot freely inspect your computer. Choose a folder you want to review. This tool is not antivirus software and cannot scan your whole system.</p><button class="notice-close" aria-label="Dismiss notice" id="dismiss-notice">×</button></section>
+
+      <section class="summary-grid" aria-label="Scan summary">
+        <article class="summary-card"><div class="card-top"><span class="metric-icon purple">⌕</span><span class="metric-caption">CURRENT SESSION</span></div><div class="metric-value" id="files-count">—</div><div class="metric-label">Files reviewed</div><div class="metric-bottom"><span class="dot-muted"></span><span id="scan-summary">No folder selected yet</span></div></article>
+        <article class="summary-card"><div class="card-top"><span class="metric-icon green">⌁</span><span class="metric-caption">REVIEW ONLY</span></div><div class="metric-value" id="cleanup-count">—</div><div class="metric-label">Temporary-file candidates</div><div class="metric-bottom"><span class="dot-green"></span>Nothing is removed automatically</div></article>
+        <article class="summary-card"><div class="card-top"><span class="metric-icon blue">⧉</span><span class="metric-caption">LOCAL HASH CHECK</span></div><div class="metric-value" id="duplicate-count">—</div><div class="metric-label">Exact duplicate copies</div><div class="metric-bottom"><span class="dot-blue"></span>Only byte-for-byte matches</div></article>
+      </section>
+
+      <section class="panel scan-panel" id="cleanup">
+        <div class="panel-heading"><div><p class="eyebrow">START WITH A FOLDER</p><h2>Review files safely</h2><p class="panel-subtitle">Pick one folder. We’ll list files that look like temporary files and calculate exact duplicates.</p></div><span class="shield">✓ Safe review</span></div>
+        <div class="picker-area"><div class="folder-illustration">📁</div><div class="picker-text"><strong id="folder-label">Choose a folder to inspect</strong><span>Nothing is scanned until you pick a folder.</span></div><button class="button primary" id="choose-folder"><span>＋</span> Choose folder</button><input id="fallback-folder" type="file" webkitdirectory multiple hidden aria-label="Choose a folder" /></div>
+        <div class="scan-controls"><label class="check-label"><input type="checkbox" id="include-all" checked> Show all selected files</label><span class="scan-hint" id="browser-capability">Folder access depends on your browser.</span><button class="button text-button" id="rescan" disabled>↻ Rescan</button></div>
+      </section>
+
+      <section class="panel results-panel" id="duplicates">
+        <div class="results-heading"><div><h2>Files to review</h2><p class="panel-subtitle" id="results-subtitle">Choose a folder to see its contents.</p></div><div class="result-actions"><button class="button secondary" id="select-candidates" disabled>Select candidates</button><button class="button danger" id="delete-selected" disabled>Delete selected…</button></div></div>
+        <div class="table-wrap"><table><thead><tr><th class="select-col"><input type="checkbox" id="select-all" aria-label="Select visible files"></th><th>FILE NAME</th><th>LOCATION</th><th>SIZE</th><th>MODIFIED</th><th>REVIEW</th></tr></thead><tbody id="file-rows"><tr class="empty-row"><td colspan="6"><span class="empty-icon">⌕</span><strong>No scan results yet</strong><span>Choose a folder above to begin.</span></td></tr></tbody></table></div>
+        <div class="table-footer"><span id="table-count">0 files</span><span>Deletion requires your confirmation and browser permission.</span></div>
+      </section>
+
+      <section class="lower-grid" id="maintenance">
+        <article class="panel maintenance-panel"><div class="lower-title"><span class="metric-icon orange">✦</span><div><h2>Maintenance checklist</h2><p class="panel-subtitle">Small, safe habits help keep your device in good shape.</p></div></div><div class="checklist"><div><span class="list-check">✓</span><span><strong>Keep your system updated</strong><small>Use Windows Update or macOS Software Update.</small></span><span class="tag manual">Manual</span></div><div><span class="list-check">✓</span><span><strong>Back up important files</strong><small>Use a trusted backup drive or cloud backup.</small></span><span class="tag manual">Manual</span></div><div><span class="list-check">✓</span><span><strong>Run your security app</strong><small>Use Microsoft Defender or trusted Mac security tools.</small></span><span class="tag manual">Manual</span></div></div></article>
+        <article class="panel security-panel"><div class="security-symbol">♡</div><p class="eyebrow">SECURITY, WITHOUT SCARE TACTICS</p><h2>Your protection tools matter</h2><p>This prototype does not detect viruses. Keep your operating system and trusted security software up to date.</p><a href="https://support.microsoft.com/windows/stay-protected-with-windows-security-2ae0363d-0ada-c064-8b56-6a39afb6a963" target="_blank" rel="noopener noreferrer">Windows Security help ↗</a></article>
+      </section>
+      <footer><span>Desktop Cleanup <span class="footer-dot">·</span> Browser prototype</span><span>Local-first. Review before changing files.</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

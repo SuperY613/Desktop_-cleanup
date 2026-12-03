@@ -1,75 +1,42 @@
 # Desktop Cleanup
 
-A small, local-first desktop maintenance app for Windows and macOS. It is designed around a conservative rule: **scan first, show the findings, and ask before deleting anything.**
+A local-first desktop-cleanup project with two early prototypes: a browser app and a Python/Tkinter desktop app. The guiding principle is **scan first, explain findings, and ask before changing or deleting anything.**
 
-> **Status:** Initial source-code prototype. It is not antivirus software, and it has not yet been packaged, signed, notarized, or tested across the full range of old iMac and Windows hardware/OS versions. Use the source only if you understand the limitations below.
+> **Status:** Experimental prototypes only. No official installers or production-ready product are published. This is not antivirus software and has not been validated across all 2013–2019 iMacs, macOS versions, or Windows 10/11 devices.
 
-## Features in this prototype
+## Browser app
 
-- **Cleanup scan:** lists regular files in a narrow set of known temporary-file and browser-cache locations for the current OS.
-- **Review-before-delete:** you choose the exact rows; the app asks for confirmation, then rechecks the file and its location. Symlinks, changed files, inaccessible files, and files outside the scanned root are skipped.
-- **Exact duplicate finder:** scan a folder you choose; file sizes and SHA-256 hashes are compared locally. It only reports duplicate candidates; it never deletes or moves them.
-- **System overview:** displays OS, architecture, Python version, and available disk space.
-- **Security handoff:** opens the Windows Security interface or macOS security settings when possible. It does not scan for viruses or replace security software.
-- **No telemetry or network requests** are implemented. Scanning is performed on the device.
+The easiest way to try the interface is the static browser prototype: `index.html`, `styles.css`, and `app.js`. See [WEB-APP.md](WEB-APP.md) for run and GitHub Pages instructions.
 
-This prototype does **not** empty Trash/Recycle Bin, change startup programs, move/organize files, repair disks, or run automatic/scheduled cleanup. It does not claim to improve performance or detect malware.
+It reviews only a folder the user selects, marks `.tmp`, `.temp`, and `.cache` files as candidates, and can find exact duplicates locally. In supported browsers it can delete selected candidate files only after explicit confirmation and browser file-system permission. Other browsers provide read-only review.
 
-## Run from source
+**Browser limits:** A web app cannot inspect the whole computer, system/browser caches, startup items, or malware. The browser prototype does not upload files or provide antivirus protection.
 
-Python 3 and Tkinter are required. No third-party Python packages are used.
+## Desktop prototype
 
-### Windows 10/11 (64-bit)
+`app.py` is a Python 3/Tkinter app with an allow-listed temporary/cache scan, review-before-delete, local duplicate detection, basic device information, and a handoff to OS security settings. It is not antivirus software. See the comments and source for exact behavior.
 
-1. Install Python 3 from [python.org](https://www.python.org/downloads/windows/) and ensure the Tcl/Tk option is included.
-2. Download or clone this repository.
-3. Open Command Prompt or PowerShell in the project folder and run:
-
-   ```powershell
-   py app.py
-   ```
-
-### macOS
-
-1. Use a Python 3 installation that includes Tkinter. Check with `python3 -m tkinter` (a small test window should appear).
-2. Download or clone this repository.
-3. In Terminal, run:
-
-   ```sh
-   python3 app.py
-   ```
-
-If `tkinter` is unavailable, install a Python distribution that includes it. Do not run the app with administrator/root privileges for routine scans.
-
-## Compatibility notes
-
-The source uses Python 3 and Tkinter and has no external runtime dependencies, but that does **not** guarantee it works on every system. macOS and Python support vary by iMac model and OS release; recent Python releases may not install on older macOS versions. The app has not yet been tested on every 2013–2019 iMac, macOS release, Windows 10 PC, or Windows 11 PC. No installer is published yet. Do not infer a supported minimum OS from this prototype.
-
-## Safe use
-
-- Review every result and delete only files you recognize as safe to remove.
-- Temporary and browser-cache files may be in use; close relevant apps first. Some applications may need to rebuild caches after cleanup.
-- Never use broad cleanup tools on Documents, Desktop, Downloads, Photos, application-support folders, or system folders.
-- Duplicate results identify byte-for-byte matches, not which copy you should keep. Back up important files and verify them yourself.
-- Keep backups and use your operating system’s security tools and updates. The app is not a virus scanner.
-
-## Repository contents
-
-- `app.py` — cross-platform Tkinter application source.
-- `tests/test_app.py` — lightweight tests for safety-related helper functions.
-
-## Tests
-
-Run the standard-library tests with:
+Run it with Python 3 and Tkinter:
 
 ```sh
-python3 -m unittest discover -s tests -v
+python3 app.py
 ```
 
-## Building installers
+On Windows, `py app.py` may be used if the Python launcher is installed. No third-party Python packages are needed for the source prototype.
 
-Installers are not included yet. A packaged release should be built and tested separately on each target OS, with appropriate signing/notarization and compatibility testing. See the compatibility notes before attempting to distribute builds.
+## Safety
 
-## License
+- Review every item before deleting it; cleanup is not automatic.
+- Keep backups. Cache removal can cause apps to rebuild data or sign you out.
+- Duplicate detection identifies matching content; it cannot tell which copy you need.
+- Do not use this prototype as a virus scanner, system repair utility, or substitute for OS security updates.
+- Browser file deletion is permanent and only available in some browsers after explicit permissions.
 
-No license has been selected yet. Until one is added, all rights are reserved by default; ask the repository owner before redistributing this project.
+## Project files
+
+- `index.html`, `styles.css`, `app.js` — static browser prototype
+- `WEB-APP.md` — browser usage and limitations
+- `app.py` — Python/Tkinter desktop prototype
+- `tests/test_app.py` — safety helper tests for the Python app
+
+There are no official downloadable installers yet. OS compatibility and packaging remain future work.
